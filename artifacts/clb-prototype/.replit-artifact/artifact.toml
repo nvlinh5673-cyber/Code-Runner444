@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "CLB Management Prototype"
+version = "1.0.0"
+id = "artifacts/clb-prototype"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18882
+
+[services.development]
+run = "pnpm --filter @workspace/clb-prototype run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/clb-prototype", "run", "build" ]
+publicDir = "artifacts/clb-prototype/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18882"
+BASE_PATH = "/"
