@@ -16,7 +16,7 @@ export default function MemberPoints() {
   const { currentUser } = useRole();
   const { attendanceBenefits, systemConfigs } = useAppStore();
 
-  const userId = '1';
+  const userId = currentUser?.id ?? '';
   const minPoints = parseInt(systemConfigs.find(c => c.key === 'min_points_benefit')?.value ?? '30');
 
   const myBenefits = attendanceBenefits.filter(b => b.userId === userId);

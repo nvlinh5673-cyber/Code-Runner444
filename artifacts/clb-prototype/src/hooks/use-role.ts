@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { useAppStore } from './use-app-store';
 
 export type Role = 'guest' | 'member' | 'manager' | 'admin' | 'icpdp' | 'alumni';
 
@@ -88,13 +89,59 @@ export const useRole = create<RoleState>()(
           ...userData,
           id: `user-${Date.now()}`,
           joinDate: today,
-          joinedClubs: [],
+          joinedClubs: ['1'],
           pendingClubs: [],
           activityHistory: [
             { date: 'Hôm nay', title: 'Tạo tài khoản thành công', sub: 'Chào mừng bạn đến với hệ thống CLB FPTU' },
+            { date: 'Hôm nay', title: 'Tham gia FPTU IT Club', sub: 'Vai trò: Thành viên mới' },
+            { date: 'Tháng 5, 2026', title: 'Tham dự Tech Talk: AI & LLM', sub: 'Check-in thành công — 10 điểm phong trào' },
+            { date: 'Tháng 4, 2026', title: 'Tham dự Code War 2026', sub: 'Vai trò: Người tham dự — 10 điểm phong trào' },
           ],
         };
         set(s => ({ accounts: [...s.accounts, newUser] }));
+
+        // Seed sample activity points for the new user
+        const store = useAppStore.getState();
+        store.addAttendanceBenefit({
+          userId: newUser.id,
+          userName: newUser.name,
+          eventId: 'ep3',
+          eventName: 'Tech Talk: AI & LLM',
+          semesterId: 'su26',
+          roleInEvent: 'Participant',
+          basePoints: 10,
+          multiplier: 1.0,
+          finalPoints: 10,
+          status: 'committed',
+        });
+        store.addAttendanceBenefit({
+          userId: newUser.id,
+          userName: newUser.name,
+          eventId: 'ep1',
+          eventName: 'Code War 2026',
+          semesterId: 'su26',
+          roleInEvent: 'Participant',
+          basePoints: 10,
+          multiplier: 1.0,
+          finalPoints: 10,
+          status: 'pending',
+        });
+
+        // Add a welcome notification specific to the new user
+        useAppStore.setState(s => ({
+          notifications: [
+            {
+              id: `notif-welcome-${newUser.id}`,
+              title: 'Chào mừng bạn đến với FPTU Clubs!',
+              content: `Tài khoản ${newUser.email} đã được tạo thành công. Bạn đã được thêm vào FPTU IT Club. Hãy khám phá các sự kiện và tài liệu nhé!`,
+              type: 'recruitment' as const,
+              read: false,
+              date: new Date().toISOString(),
+            },
+            ...s.notifications,
+          ],
+        }));
+
         return { ok: true };
       },
 
