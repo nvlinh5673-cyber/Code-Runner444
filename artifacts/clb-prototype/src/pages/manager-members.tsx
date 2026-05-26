@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
-import { MoreHorizontal, TrendingUp, UserMinus } from "lucide-react";
+import { MoreHorizontal, TrendingUp, UserMinus, Eye, Mail, Calendar, GraduationCap, ShieldCheck } from "lucide-react";
 
 const STATUS_LABELS: Record<string, { label: string; cls: string }> = {
   Active:         { label: "Hoạt động",     cls: "bg-green-100 text-green-800" },
@@ -33,6 +33,7 @@ const APP_STATUS_META: Record<string, { label: string; cls: string }> = {
 const ROLE_OPTIONS: Member['role'][] = ['Leader', 'Vice Leader', 'Core Team', 'Member'];
 
 type DialogState =
+  | { type: 'view-member'; member: Member }
   | { type: 'approve'; member: Member }
   | { type: 'reject';  member: Member }
   | { type: 'renew';   member: Member }
@@ -295,6 +296,14 @@ export default function ManagerMembers() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuItem
+                              className="gap-2 cursor-pointer"
+                              onClick={() => setDialog({ type: 'view-member', member: member as Member })}
+                            >
+                              <Eye className="w-4 h-4 text-zinc-500" />
+                              Xem thông tin
+                            </DropdownMenuItem>
+                            {member.status === 'Active' && <DropdownMenuSeparator />}
                             {member.status === 'Active' && (
                               <DropdownMenuItem
                                 className="gap-2 cursor-pointer"
@@ -307,7 +316,7 @@ export default function ManagerMembers() {
                                 Đề xuất thăng chức
                               </DropdownMenuItem>
                             )}
-                            {member.status === 'Active' && <DropdownMenuSeparator />}
+                            <DropdownMenuSeparator />
                             <DropdownMenuItem
                               className="gap-2 cursor-pointer text-red-600 focus:text-red-600"
                               onClick={() => setDialog({ type: 'remove', member: member as Member })}
@@ -576,6 +585,64 @@ export default function ManagerMembers() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* View Member Dialog */}
+      <Dialog open={dialog?.type === 'view-member'} onOpenChange={v => { if (!v) setDialog(null); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Eye className="w-4 h-4" /> Thông tin thành viên
+            </DialogTitle>
+          </DialogHeader>
+          {dialog?.type === 'view-member' && (() => {
+            const m = dialog.member;
+            const sMeta = STATUS_LABELS[m.status] ?? { label: m.status, cls: 'bg-zinc-100 text-zinc-600' };
+            return (
+              <div className="space-y-4 mt-2">
+                <div className="flex items-center gap-3">
+                  <div className="w-14 h-14 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xl shrink-0">
+                    {m.name.charAt(0)}
+                  </div>
+                  <div>
+                    <p className="font-bold text-base">{m.name}</p>
+                    <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                      <Badge variant="outline" className={m.role === 'Leader' ? 'border-primary text-primary text-xs' : m.role === 'Vice Leader' ? 'border-blue-500 text-blue-500 text-xs' : 'text-xs'}>
+                        {m.role}
+                      </Badge>
+                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${sMeta.cls}`}>{sMeta.label}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="divide-y border rounded-lg overflow-hidden text-sm">
+                  <div className="flex items-center gap-3 px-4 py-2.5">
+                    <Mail className="w-4 h-4 text-muted-foreground shrink-0" />
+                    <span className="text-muted-foreground w-20 shrink-0">Email</span>
+                    <span className="font-medium truncate">{m.email}</span>
+                  </div>
+                  <div className="flex items-center gap-3 px-4 py-2.5">
+                    <Calendar className="w-4 h-4 text-muted-foreground shrink-0" />
+                    <span className="text-muted-foreground w-20 shrink-0">Ngày tham gia</span>
+                    <span className="font-medium">{new Date(m.joinDate).toLocaleDateString('vi-VN')}</span>
+                  </div>
+                  {m.graduationYear && (
+                    <div className="flex items-center gap-3 px-4 py-2.5">
+                      <GraduationCap className="w-4 h-4 text-muted-foreground shrink-0" />
+                      <span className="text-muted-foreground w-20 shrink-0">Năm TN</span>
+                      <span className="font-medium">{m.graduationYear}</span>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-3 px-4 py-2.5">
+                    <ShieldCheck className="w-4 h-4 text-muted-foreground shrink-0" />
+                    <span className="text-muted-foreground w-20 shrink-0">Mã thành viên</span>
+                    <span className="font-medium text-xs text-muted-foreground">{m.id}</span>
+                  </div>
+                </div>
+                <Button variant="outline" className="w-full" onClick={() => setDialog(null)}>Đóng</Button>
+              </div>
+            );
+          })()}
         </DialogContent>
       </Dialog>
 
