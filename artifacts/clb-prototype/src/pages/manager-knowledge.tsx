@@ -56,6 +56,7 @@ export default function ManagerKnowledge() {
   const [edType, setEdType] = useState<KnowledgeDocument['type']>('lessons_learned');
   const [edIsPublic, setEdIsPublic] = useState(false);
   const [edTags, setEdTags] = useState('');
+  const [edEventId, setEdEventId] = useState('');
   const [previewMode, setPreviewMode] = useState(false);
 
   const filtered = docs.filter(d => {
@@ -67,10 +68,11 @@ export default function ManagerKnowledge() {
   function openEditor(doc?: KnowledgeDocument) {
     if (doc) {
       setEdTitle(doc.title); setEdContent(doc.content); setEdType(doc.type);
-      setEdIsPublic(doc.isPublic); setEdTags(doc.tags.join(', ')); setSelected(doc);
+      setEdIsPublic(doc.isPublic); setEdTags(doc.tags.join(', '));
+      setEdEventId(doc.eventId ?? ''); setSelected(doc);
     } else {
       setEdTitle(''); setEdContent(DEFAULT_CONTENT); setEdType('lessons_learned');
-      setEdIsPublic(false); setEdTags(''); setSelected(null);
+      setEdIsPublic(false); setEdTags(''); setEdEventId(''); setSelected(null);
     }
     setPreviewMode(false);
     setView('editor');
@@ -80,8 +82,17 @@ export default function ManagerKnowledge() {
 
   function saveDoc() {
     if (!edTitle.trim()) { toast({ title: "Vui lòng nhập tiêu đề", variant: "destructive" }); return; }
+    if (edType === 'lessons_learned' && !edEventId.trim()) {
+      toast({ title: "Lessons Learnt phải gắn EventID", description: "Vui lòng nhập mã sự kiện liên quan (BR-07)", variant: "destructive" });
+      return;
+    }
+    const eventId = edType === 'lessons_learned' ? edEventId.trim() : undefined;
     if (selected) {
-      setDocs(prev => prev.map(d => d.id === selected.id ? { ...d, title: edTitle, content: edContent, type: edType, isPublic: edIsPublic, tags: edTags.split(',').map(t => t.trim()).filter(Boolean) } : d));
+      setDocs(prev => prev.map(d => d.id === selected.id ? {
+        ...d, title: edTitle, content: edContent, type: edType,
+        isPublic: edIsPublic, tags: edTags.split(',').map(t => t.trim()).filter(Boolean),
+        eventId,
+      } : d));
       toast({ title: "Đã lưu tài liệu", description: edIsPublic ? "Tài liệu Public — AI chatbot có thể truy cập (BR-08)" : "Tài liệu Internal — chỉ CLB này đọc được (BR-08)" });
     } else {
       const nd: KnowledgeDocument = {
@@ -89,6 +100,7 @@ export default function ManagerKnowledge() {
         semesterId: 'su26', isPublic: edIsPublic, type: edType,
         content: edContent, createdAt: new Date().toISOString().slice(0, 10),
         tags: edTags.split(',').map(t => t.trim()).filter(Boolean),
+        eventId,
       };
       setDocs(prev => [nd, ...prev]);
       toast({ title: "Đã lưu tài liệu mới", description: edIsPublic ? "Public — AI chatbot có thể truy cập (BR-08)" : "Internal — chỉ CLB IT Club đọc được (BR-08)" });
@@ -198,6 +210,21 @@ export default function ManagerKnowledge() {
                     : 'IsPublic = False — Cô lập theo ClubID. Không truy cập từ CLB khác hoặc AI.'}
                 </div>
               </div>
+
+              {edType === 'lessons_learned' && (
+                <div className="space-y-2">
+                  <Label className="text-xs flex items-center gap-1">
+                    <Calendar className="w-3 h-3" />EventID <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    value={edEventId}
+                    onChange={e => setEdEventId(e.target.value)}
+                    placeholder="VD: prop-001"
+                    className={`text-xs ${!edEventId.trim() ? 'border-red-300' : ''}`}
+                  />
+                  <p className="text-xs text-muted-foreground">Lessons Learnt phải gắn với một sự kiện (BR-07)</p>
+                </div>
+              )}
 
               <div className="space-y-2">
                 <Label className="text-xs flex items-center gap-1"><Tag className="w-3 h-3" />Tags (phân cách bởi dấu phẩy)</Label>

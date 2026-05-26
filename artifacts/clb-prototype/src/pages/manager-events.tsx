@@ -32,7 +32,7 @@ type DialogState =
 
 export default function ManagerEvents() {
   const { toast } = useToast();
-  const { proposals, cancelProposal, updateProposal, addPointCorrection } = useAppStore();
+  const { proposals, cancelProposal, updateProposal, addPointCorrection, addNotification } = useAppStore();
   const MY_CLUB_ID = '1';
 
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
@@ -94,12 +94,18 @@ export default function ManagerEvents() {
 
   function handleCancel() {
     if (!dialog || dialog.type !== 'cancel') return;
-    if (!cancelReason.trim()) {
-      toast({ title: "Vui lòng nhập lý do hủy", variant: "destructive" });
+    if (cancelReason.trim().length < 20) {
+      toast({ title: "Lý do hủy phải có ít nhất 20 ký tự", variant: "destructive" });
       return;
     }
+    const title = dialog.proposal.title;
     cancelProposal(dialog.proposal.id, cancelReason.trim());
-    toast({ title: `Đã hủy sự kiện "${dialog.proposal.title}"`, description: `Lý do: ${cancelReason}` });
+    addNotification({
+      title: `Sự kiện "${title}" đã bị hủy`,
+      content: `Lý do: ${cancelReason.trim()}. Vui lòng liên hệ BĐH CLB để biết thêm thông tin.`,
+      type: 'event',
+    });
+    toast({ title: `Đã hủy sự kiện "${title}"`, description: "Đã gửi thông báo tự động đến người đăng ký." });
     setCancelReason("");
     setDialog(null);
   }
@@ -238,22 +244,26 @@ export default function ManagerEvents() {
                           </>
                         ) : (
                           <>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-8 text-xs gap-1"
-                              onClick={() => openEdit(proposal)}
-                            >
-                              <Pencil className="w-3 h-3" /> Sửa
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-8 text-xs gap-1 text-red-600 border-red-200 hover:bg-red-50"
-                              onClick={() => { setCancelReason(""); setDialog({ type: 'cancel', proposal }); }}
-                            >
-                              <Ban className="w-3 h-3" /> Hủy SK
-                            </Button>
+                            {proposal.status === 'Draft' && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-8 text-xs gap-1"
+                                onClick={() => openEdit(proposal)}
+                              >
+                                <Pencil className="w-3 h-3" /> Sửa
+                              </Button>
+                            )}
+                            {proposal.status === 'Approved' && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-8 text-xs gap-1 text-red-600 border-red-200 hover:bg-red-50"
+                                onClick={() => { setCancelReason(""); setDialog({ type: 'cancel', proposal }); }}
+                              >
+                                <Ban className="w-3 h-3" /> Hủy SK
+                              </Button>
+                            )}
                           </>
                         )}
                       </div>
@@ -381,17 +391,25 @@ export default function ManagerEvents() {
             Hủy sự kiện <strong>"{dialog?.type === 'cancel' ? dialog.proposal.title : ''}"</strong>? Hành động này không thể hoàn tác.
           </p>
           <div className="space-y-1.5 mt-3">
-            <label className="text-sm font-medium">Lý do hủy <span className="text-red-500">*</span></label>
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-medium">Lý do hủy <span className="text-red-500">*</span></label>
+              <span className={`text-xs ${cancelReason.trim().length >= 20 ? 'text-green-600' : 'text-muted-foreground'}`}>
+                {cancelReason.trim().length}/20 ký tự tối thiểu
+              </span>
+            </div>
             <Textarea
               rows={3}
-              placeholder="Nhập lý do hủy sự kiện..."
+              placeholder="Nhập lý do hủy sự kiện (tối thiểu 20 ký tự)..."
               value={cancelReason}
               onChange={e => setCancelReason(e.target.value)}
             />
           </div>
+          <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-700 mt-1">
+            Thông báo hủy sẽ được gửi tự động đến tất cả người đã đăng ký sự kiện.
+          </div>
           <div className="flex gap-2 mt-4">
             <Button variant="outline" className="flex-1" onClick={() => { setDialog(null); setCancelReason(""); }}>Đóng</Button>
-            <Button variant="destructive" className="flex-1" onClick={handleCancel}>Xác nhận hủy</Button>
+            <Button variant="destructive" className="flex-1" onClick={handleCancel} disabled={cancelReason.trim().length < 20}>Xác nhận hủy</Button>
           </div>
         </DialogContent>
       </Dialog>

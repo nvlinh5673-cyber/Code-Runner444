@@ -207,6 +207,7 @@ interface AppState {
   announcements: Announcement[];
   notifications: Notification[];
   addAnnouncement: (a: Omit<Announcement, 'id' | 'date'>) => void;
+  addNotification: (n: Omit<Notification, 'id' | 'read' | 'date'>) => void;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
 
@@ -587,6 +588,15 @@ export const useAppStore = create<AppState>()(
           notifications: [newNotification, ...s.notifications],
         }));
       },
+
+      addNotification: (n) => set(s => ({
+        notifications: [{
+          ...n,
+          id: `notif-${Date.now()}`,
+          read: false,
+          date: new Date().toISOString(),
+        }, ...s.notifications],
+      })),
 
       markNotificationRead: (id) => set(s => ({
         notifications: s.notifications.map(n => n.id === id ? { ...n, read: true } : n),
