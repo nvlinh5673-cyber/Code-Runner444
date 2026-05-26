@@ -37,6 +37,9 @@ export interface StoreClub extends Club {
   viceLeaderId?: string;
   dissolvedDate?: string;
   dissolvedReason?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  socialMedia?: string;
 }
 
 export interface LeaderSuccessionCase {

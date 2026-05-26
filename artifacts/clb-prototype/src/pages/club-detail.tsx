@@ -211,9 +211,8 @@ export default function ClubDetail() {
         <div className="md:col-span-2 space-y-8">
           <section>
             <h2 className="text-2xl font-bold mb-4">Về chúng tôi</h2>
-            <p className="text-muted-foreground leading-relaxed">
-              {club.name} là nơi hội tụ của những sinh viên đam mê {club.category.toLowerCase()}. 
-              Chúng tôi tổ chức các hoạt động thường xuyên nhằm nâng cao kỹ năng, tạo sân chơi lành mạnh và kết nối những người có cùng sở thích.
+            <p className="text-muted-foreground leading-relaxed whitespace-pre-wrap">
+              {club.description}
             </p>
           </section>
 
@@ -247,9 +246,18 @@ export default function ClubDetail() {
             <CardContent className="p-6">
               <h3 className="font-bold text-lg mb-4">Thông tin liên hệ</h3>
               <div className="space-y-3 text-sm">
-                <p><strong>Email:</strong> {club.name.toLowerCase().replace(/ /g, '')}@gmail.com</p>
-                <p><strong>Fanpage:</strong> facebook.com/{club.name.toLowerCase().replace(/ /g, '')}</p>
-                <p><strong>Văn phòng:</strong> Tầng 2, Tòa Alpha</p>
+                {club.contactEmail ? (
+                  <p><strong>Email:</strong> {club.contactEmail}</p>
+                ) : null}
+                {club.contactPhone ? (
+                  <p><strong>Điện thoại:</strong> {club.contactPhone}</p>
+                ) : null}
+                {club.socialMedia ? (
+                  <p><strong>Mạng xã hội:</strong> {club.socialMedia}</p>
+                ) : null}
+                {!club.contactEmail && !club.contactPhone && !club.socialMedia && (
+                  <p className="text-muted-foreground italic">Chưa có thông tin liên hệ.</p>
+                )}
               </div>
             </CardContent>
           </Card>

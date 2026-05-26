@@ -42,6 +42,9 @@ export default function IcpdpClubs() {
   const [cName, setCName] = useState("");
   const [cCategory, setCCategory] = useState("Công nghệ");
   const [cDesc, setCDesc] = useState("");
+  const [cEmail, setCEmail] = useState("");
+  const [cPhone, setCPhone] = useState("");
+  const [cSocial, setCSocial] = useState("");
   const [cLeaderId, setCLeaderId] = useState("");
   const [cViceLeaderId, setCViceLeaderId] = useState("");
   const [memberSearch, setMemberSearch] = useState("");
@@ -98,11 +101,14 @@ export default function IcpdpClubs() {
       viceLeaderName: vice.name,
       viceLeaderId: vice.id,
       foundedDate: new Date().toISOString().slice(0, 10),
+      contactEmail: cEmail.trim() || undefined,
+      contactPhone: cPhone.trim() || undefined,
+      socialMedia: cSocial.trim() || undefined,
     });
     promoteToManager(leader.id, clubId);
     promoteToManager(vice.id, clubId);
     toast({ title: `Đã tạo CLB "${cName.trim()}"`, description: `Leader: ${leader.name} · Vice Leader: ${vice.name}` });
-    setCName(""); setCCategory("Công nghệ"); setCDesc(""); setCLeaderId(""); setCViceLeaderId(""); setMemberSearch("");
+    setCName(""); setCCategory("Công nghệ"); setCDesc(""); setCEmail(""); setCPhone(""); setCSocial(""); setCLeaderId(""); setCViceLeaderId(""); setMemberSearch("");
     setDialog(null);
   }
 
@@ -382,6 +388,23 @@ export default function IcpdpClubs() {
               <Label>Mô tả CLB <span className="text-red-500">*</span></Label>
               <Textarea rows={3} required value={cDesc} onChange={e => setCDesc(e.target.value)} placeholder="Mô tả mục tiêu, hoạt động và đối tượng hướng đến của CLB..." />
             </div>
+
+            <div className="border-t pt-4 space-y-3">
+              <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Thông tin liên hệ</p>
+              <div className="space-y-1.5">
+                <Label>Email</Label>
+                <Input type="email" value={cEmail} onChange={e => setCEmail(e.target.value)} placeholder="VD: clb@fptu.edu.vn" />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Số điện thoại</Label>
+                <Input type="tel" value={cPhone} onChange={e => setCPhone(e.target.value)} placeholder="VD: 0901 234 567" />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Trang mạng xã hội</Label>
+                <Input value={cSocial} onChange={e => setCSocial(e.target.value)} placeholder="VD: facebook.com/clb-fptu" />
+              </div>
+            </div>
+
             <div className="flex gap-2 pt-2">
               <Button type="button" variant="outline" className="flex-1" onClick={() => { setDialog(null); setMemberSearch(""); }}>Hủy</Button>
               <Button type="submit" className="flex-1">Tạo CLB</Button>
