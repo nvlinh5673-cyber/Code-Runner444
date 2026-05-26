@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CLUBS, EVENTS } from "@/data/mockData";
+import { EVENTS } from "@/data/mockData";
 import { useRole } from "@/hooks/use-role";
 import { useAppStore } from "@/hooks/use-app-store";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,9 +19,9 @@ function getGreeting(name: string) {
 
 export default function MemberDashboard() {
   const { currentUser } = useRole();
-  const { attendanceBenefits, notifications } = useAppStore();
+  const { clubs, attendanceBenefits, notifications } = useAppStore();
   const displayName = currentUser?.name ?? 'Bạn';
-  const myClubs = CLUBS.filter(c => currentUser?.joinedClubs?.includes(c.id) ?? false);
+  const myClubs = clubs.filter(c => currentUser?.joinedClubs?.includes(c.id) ?? false);
   // Only show upcoming events from clubs the user has joined
   const myClubIds = currentUser?.joinedClubs ?? [];
   const upcomingEvents = myClubIds.length > 0

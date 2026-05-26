@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { CLUBS } from "@/data/mockData";
+import { useAppStore } from "@/hooks/use-app-store";
 
 export default function MemberProfile() {
   const { currentUser, updateProfile } = useRole();
+  const { clubs } = useAppStore();
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
 
@@ -18,7 +19,7 @@ export default function MemberProfile() {
   const [major,  setMajor]  = useState(currentUser?.major ?? "");
   const [stuId,  setStuId]  = useState(currentUser?.studentId ?? "");
 
-  const joinedClubs = CLUBS.filter(c => currentUser?.joinedClubs?.includes(c.id));
+  const joinedClubs = clubs.filter(c => currentUser?.joinedClubs?.includes(c.id));
   const activityHistory = currentUser?.activityHistory ?? [];
 
   function handleSave() {

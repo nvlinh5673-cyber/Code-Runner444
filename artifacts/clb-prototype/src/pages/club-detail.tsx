@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams, Link } from "wouter";
-import { CLUBS, EVENTS, SEMESTERS } from "@/data/mockData";
+import { EVENTS, SEMESTERS } from "@/data/mockData";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,13 +17,14 @@ export default function ClubDetail() {
   const { currentRole, currentUser } = useRole();
   const { toast } = useToast();
   const {
+    clubs,
     recruitmentApplications,
     saveApplicationDraft,
     submitRecruitmentApplication,
     withdrawRecruitmentApplication,
   } = useAppStore();
 
-  const club = CLUBS.find(c => c.id === id);
+  const club = clubs.find(c => c.id === id);
   const clubEvents = EVENTS.filter(e => e.clubId === id);
   const activeSemester = SEMESTERS.find(s => s.status === 'active') ?? SEMESTERS[0];
 
