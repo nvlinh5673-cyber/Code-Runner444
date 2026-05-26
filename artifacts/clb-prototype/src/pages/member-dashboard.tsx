@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { CLUBS, EVENTS, NOTIFICATIONS } from "@/data/mockData";
+import { CLUBS, EVENTS } from "@/data/mockData";
 import { useRole } from "@/hooks/use-role";
+import { useAppStore } from "@/hooks/use-app-store";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,10 +19,24 @@ function getGreeting(name: string) {
 
 export default function MemberDashboard() {
   const { currentUser } = useRole();
+  const { attendanceBenefits, notifications } = useAppStore();
   const displayName = currentUser?.name ?? 'Bạn';
   const myClubs = CLUBS.filter(c => currentUser?.joinedClubs?.includes(c.id) ?? false);
   const upcomingEvents = EVENTS.filter(e => e.status === 'upcoming').slice(0, 2);
-  const unreadNotifs = NOTIFICATIONS.filter(n => !n.read).length;
+
+  // Compute real stats from user's actual data
+  const userId = currentUser?.id ?? '';
+  const myBenefits = attendanceBenefits.filter(b => b.userId === userId && b.status !== 'rolled_back');
+  const committedBenefits = myBenefits.filter(b => b.status === 'committed');
+  const activityHours = myBenefits.length * 2;
+  const certCount = committedBenefits.length;
+  const streakCount = myBenefits.length;
+
+  // Only show notifications if the user has joined at least one club
+  // A brand new user with no clubs gets no notifications
+  const myNotifications = myClubs.length > 0 ? notifications : [];
+  const unreadNotifs = myNotifications.filter(n => !n.read).length;
+
   const [ticketEvent, setTicketEvent] = useState<(typeof EVENTS)[0] | null>(null);
 
   return (
@@ -58,19 +73,19 @@ export default function MemberDashboard() {
             </Card>
             <Card className="bg-orange-50 dark:bg-orange-950/20 border-none shadow-sm">
               <CardContent className="p-4 text-center">
-                <p className="text-3xl font-black text-orange-600 mb-1">14</p>
+                <p className="text-3xl font-black text-orange-600 mb-1">{activityHours}</p>
                 <p className="text-xs font-medium text-muted-foreground">Giờ Hoạt Động</p>
               </CardContent>
             </Card>
             <Card className="bg-blue-50 dark:bg-blue-950/20 border-none shadow-sm">
               <CardContent className="p-4 text-center">
-                <p className="text-3xl font-black text-blue-600 mb-1 flex items-center justify-center"><Award className="w-6 h-6 mr-1"/> 3</p>
+                <p className="text-3xl font-black text-blue-600 mb-1 flex items-center justify-center"><Award className="w-6 h-6 mr-1"/> {certCount}</p>
                 <p className="text-xs font-medium text-muted-foreground">Chứng Nhận</p>
               </CardContent>
             </Card>
             <Card className="bg-pink-50 dark:bg-pink-950/20 border-none shadow-sm">
               <CardContent className="p-4 text-center">
-                <p className="text-3xl font-black text-pink-600 mb-1 flex items-center justify-center"><Flame className="w-6 h-6 mr-1"/> 5</p>
+                <p className="text-3xl font-black text-pink-600 mb-1 flex items-center justify-center"><Flame className="w-6 h-6 mr-1"/> {streakCount}</p>
                 <p className="text-xs font-medium text-muted-foreground">Streak Sự Kiện</p>
               </CardContent>
             </Card>
@@ -149,7 +164,10 @@ export default function MemberDashboard() {
               <CardTitle className="text-lg">Thông báo mới</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {NOTIFICATIONS.slice(0, 3).map(notif => (
+              {myNotifications.length === 0 && (
+                <p className="text-sm text-muted-foreground text-center py-2">Chưa có thông báo nào.</p>
+              )}
+              {myNotifications.slice(0, 3).map(notif => (
                 <div key={notif.id} className="flex gap-3 items-start">
                   <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${!notif.read ? 'bg-primary' : 'bg-muted'}`} />
                   <div>
@@ -158,9 +176,11 @@ export default function MemberDashboard() {
                   </div>
                 </div>
               ))}
-              <Link href="/notifications">
-                <Button variant="link" className="w-full text-xs text-muted-foreground h-auto p-0 mt-2">Xem tất cả thông báo</Button>
-              </Link>
+              {myNotifications.length > 0 && (
+                <Link href="/notifications">
+                  <Button variant="link" className="w-full text-xs text-muted-foreground h-auto p-0 mt-2">Xem tất cả thông báo</Button>
+                </Link>
+              )}
             </CardContent>
           </Card>
         </div>
