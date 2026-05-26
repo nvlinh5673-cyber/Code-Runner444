@@ -22,7 +22,11 @@ export default function MemberDashboard() {
   const { attendanceBenefits, notifications } = useAppStore();
   const displayName = currentUser?.name ?? 'Bạn';
   const myClubs = CLUBS.filter(c => currentUser?.joinedClubs?.includes(c.id) ?? false);
-  const upcomingEvents = EVENTS.filter(e => e.status === 'upcoming').slice(0, 2);
+  // Only show upcoming events from clubs the user has joined
+  const myClubIds = currentUser?.joinedClubs ?? [];
+  const upcomingEvents = myClubIds.length > 0
+    ? EVENTS.filter(e => e.status === 'upcoming' && myClubIds.includes(e.clubId)).slice(0, 2)
+    : [];
 
   // Compute real stats from user's actual data
   const userId = currentUser?.id ?? '';
@@ -124,6 +128,9 @@ export default function MemberDashboard() {
               <Link href="/events"><Button variant="ghost" size="sm">Tất cả lịch</Button></Link>
             </CardHeader>
             <CardContent className="grid gap-4">
+              {upcomingEvents.length === 0 && (
+                <p className="text-sm text-muted-foreground text-center py-4">Chưa có lịch trình nào sắp tới.</p>
+              )}
               {upcomingEvents.map(event => (
                 <div key={event.id} className="flex gap-4 p-4 border rounded-xl hover:border-primary/40 transition-colors">
                   <div className="w-16 h-16 shrink-0 bg-primary/10 rounded-lg flex flex-col items-center justify-center text-primary">
